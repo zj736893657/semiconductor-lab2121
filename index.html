@@ -221,12 +221,12 @@ const arts=Array.from(sec.children).filter(n=>n.tagName==='ARTICLE');
 const m={id:sec.id,title:pair[1],group,sec,arts:[],catalog:null};
 byId.set(m.id,m);
 arts.forEach((a,i)=>{if(!a.id){let id='lesson-'+sec.id+'-'+(i+1);while(occupied.has(id))id+='-x';a.id=id;occupied.add(id)}
-const u={id:arts.length>1?a.id:sec.id,title:heading(a,arts.length>1?'课程 '+(i+1):m.title),section:m,article:a};m.arts.push(u);
+const u={id:arts.length>1?a.id:sec.id,title:heading(a,arts.length>1?(sec.id==='physics'&&i===0?'MOSFET I–V 特性 · 交互实验':'课程 '+(i+1)):m.title),section:m,article:a};m.arts.push(u);
 if(arts.length>1)byId.set(a.id,u);
 });
 if(arts.length>1){m.arts.forEach(u=>units.push(u));m.catalog=el('div','wk-list');m.catalog.dataset.wkCatalog='true';sec.appendChild(m.catalog)}
 else if(m.arts.length===1){units.push(m.arts[0])}
-else{units.push({id:m.id,title:m.title,section:m,article:null})}
+else{m.unit={id:m.id,title:m.title,section:m,article:null};units.push(m.unit)}
 }));
 const learning=units.filter(u=>u.section.id!=='yiyi');
 const allowed=new Set(learning.map(u=>u.id));done=new Set([...done].filter(id=>allowed.has(id)));
@@ -244,7 +244,7 @@ home.append(el('h2','wk-home-heading','学习领域'));const grid=el('div','wk-g
 function toggleMenu(open){side.classList.toggle('wk-open',open);scrim.classList.toggle('wk-open',open);menu.setAttribute('aria-expanded',String(open))}
 function closeSearch(){results.hidden=true;input.setAttribute('aria-expanded','false')}
 function getHash(){try{return decodeURIComponent(location.hash.slice(1))||'home'}catch(e){return 'home'}}
-function findRoute(id){if(id==='home')return {m:null,u:null,target:null};const v=byId.get(id);if(v){if(v.section)return {m:v.section,u:v,target:v.article};return {m:v,u:v.arts.length===1?v.arts[0]:null,target:v.sec}}
+function findRoute(id){if(id==='home')return {m:null,u:null,target:null};const v=byId.get(id);if(v){if(v.section)return {m:v.section,u:v,target:v.article};return {m:v,u:v.arts.length===1?v.arts[0]:v.unit||null,target:v.sec}}
 const t=document.getElementById(id),sec=t?.closest('section'),m=sec&&byId.get(sec.id);if(m){const a=t.closest('article');return {m,u:m.arts.find(x=>x.article===a)||null,target:t}}return {m:null,u:null,target:null}}
 function renderActions(m,u){actions.replaceChildren();actions.hidden=!u||m.id==='yiyi';if(actions.hidden)return;
 const b=el('button','wk-action',done.has(u.id)?'✓ 已完成 · 取消标记':'标记为已完成');b.type='button';b.setAttribute('aria-pressed',String(done.has(u.id)));b.onclick=()=>{if(done.has(u.id))done.delete(u.id);else done.add(u.id);save('done',[...done]);updateProgress();renderActions(m,u);actions.querySelector('button')?.focus()};actions.append(b);
